@@ -1,0 +1,729 @@
+/* Void Player's website, in Void's own look (src/hub/worlds/void-look.ts):
+   ink printed on bone paper in light, bone on warm ink in dark, one accent,
+   brass. Headings in Newsreader Medium, everything you read in the device's
+   own font. Phone width first.
+
+   Ranking, home page: the opening (what it is, that it is free, the hub's
+   picture) first; the five things it does, each with its screen, second;
+   how it works, its limits, the questions and the foot last.
+   Ranking, the other pages: the title, then the words. Nothing competes.
+
+   No script runs here, and the pages' Content-Security-Policy allows no
+   inline style, so every rule lives in this file. One motion moment: the
+   opening picture rises once (not with reduced motion). */
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/voidplayer/fonts/Newsreader-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Void, light: ink on bone paper. */
+  --page: #f2ede3;
+  --ink: #17150f;
+  --secondary: #4d4639;
+  --muted: #655e51;
+  --brass: #7a5c1c;
+  --edge: #ddd5c6;
+  --ring: #cfc6b5;
+  --button: #17150f;
+  --button-hover: #2e2a20;
+  --button-ink: #f2ede3;
+  /* A picture is lifted off the paper by a shadow in light, and by its
+     edge in dark, where a shadow shows nothing. Never both. */
+  --shot-edge: transparent;
+  --shot-shadow: 0 1px 2px rgb(23 21 15 / 0.16), 0 18px 36px -18px rgb(23 21 15 / 0.42);
+  /* What a picture's place shows until its file has arrived: Void's card. */
+  --shot-fill: #fbf8f2;
+
+  --display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --reading: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* The app's spacing scale (src/theme/tokens.ts), with two larger steps
+     for the room between a page's sections. */
+  --s4: 0.25rem;
+  --s8: 0.5rem;
+  --s12: 0.75rem;
+  --s16: 1rem;
+  --s24: 1.5rem;
+  --s32: 2rem;
+  --s48: 3rem;
+  --s64: 4rem;
+  --s96: 6rem;
+
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  /* The widest column of running text: lines of at most 68 characters
+     (docs/design/support.md, C5), measured as __tests__/website-site.test.ts
+     records. "68ch" would not do it: it came to over 80, since "ch" is the
+     width of a zero. */
+  --measure: 30rem;
+  --corner: 0.875rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Void, dark: bone on warm ink. */
+    --page: #0e0d0c;
+    --ink: #ede7dc;
+    --secondary: #b3ab9d;
+    --muted: #8e877b;
+    --brass: #c9a45c;
+    --edge: #2c2a26;
+    --ring: #3a3732;
+    --button: #c9a45c;
+    --button-hover: #d8b877;
+    --button-ink: #0e0d0c;
+    --shot-edge: #2c2a26;
+    --shot-shadow: none;
+    --shot-fill: #181715;
+  }
+
+  /* The logo is the Home Screen icon, ink blue on a dark page: a thin edge
+     in the page's muted bone keeps its shape in view. No glow. */
+  .brand img {
+    border: 1px solid var(--muted);
+  }
+}
+
+/* The page */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: var(--muted) var(--page);
+}
+
+/* A page is at least one screen tall and its words take the spare room, so
+   the foot of a short page (the one for an unknown address) sits at the
+   bottom of the screen, not in the middle of it. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--reading);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--page);
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--brass);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* A link that stands alone in its paragraph is a 44px target, as the top
+   bar's and the foot's links are. Its padding reaches past its line of text
+   and its margin gives that room back, so nothing around it moves. */
+a.alone {
+  display: inline-block;
+  margin-block: -0.625rem;
+  padding-block: 0.625rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 67.5rem);
+  margin-inline: auto;
+}
+
+/* Top bar: the icon and name, then the two pages. */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4) var(--s16);
+  padding-block: var(--s12);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s8);
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration-line: none;
+}
+
+.brand img {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  /* The Home Screen icon's corner, as the app draws it. */
+  border-radius: 22.5%;
+}
+
+.top nav {
+  display: flex;
+  gap: var(--s4);
+  /* The links' padding reaches past the edge, so their words end on it. */
+  margin-inline: calc(-1 * var(--s8));
+}
+
+.top nav a,
+.foot nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.top nav a {
+  padding-inline: var(--s8);
+  color: var(--ink);
+  text-decoration-line: none;
+}
+
+.brand:hover,
+.top nav a:hover,
+.top nav a[aria-current="page"] {
+  text-decoration-line: underline;
+  text-decoration-color: var(--brass);
+}
+
+.top nav a[aria-current="page"] {
+  text-decoration-thickness: 2px;
+}
+
+/* The opening */
+
+.opening {
+  /* The orbit behind the picture runs off both sides, as the app's does. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+.opening .wrap {
+  display: grid;
+  gap: var(--s48);
+  padding-block: var(--s32) var(--s64);
+}
+
+.opening h1 {
+  margin-bottom: var(--s24);
+  font-size: clamp(2.75rem, 1.55rem + 6vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.lead,
+.price {
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.25rem);
+}
+
+.lead {
+  color: var(--secondary);
+}
+
+/* The price, on a line of its own in ink: after the title it is the
+   opening's loudest sentence. */
+.price {
+  margin-top: var(--s12);
+  font-weight: 600;
+}
+
+/* Where the app can be had: today a quiet statement under a rule, so it
+   never outweighs the price; later the page's one filled link
+   (scripts/site-fill.mjs writes whichever is true). */
+.store-note {
+  max-width: var(--measure);
+  margin-top: var(--s24);
+  padding-top: var(--s16);
+  border-top: 1px solid var(--edge);
+  color: var(--secondary);
+}
+
+.store-action {
+  margin-top: var(--s32);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.125rem;
+  padding: var(--s12) var(--s24);
+  border-radius: var(--corner);
+  background: var(--button);
+  color: var(--button-ink);
+  font-weight: 600;
+  text-align: center;
+  text-decoration-line: none;
+}
+
+.button:hover {
+  background: var(--button-hover);
+}
+
+.opening-picture {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  width: min(74vw, 19rem);
+}
+
+/* Void's mark, large: one body on its ring. Decoration only. */
+.orbit {
+  position: absolute;
+  z-index: -1;
+  top: 46%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1 / 0.26;
+  border: 1px solid var(--ring);
+  border-radius: 50%;
+  translate: -50% -50%;
+  rotate: -9deg;
+}
+
+/* The body sits on the ring's near side, just right of the picture: 40
+   degrees round from the ring's right end (50% + 50% of cos and of sin). */
+.orbit::before {
+  content: "";
+  position: absolute;
+  top: 82%;
+  left: 88.3%;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--brass);
+  translate: -50% -50%;
+}
+
+/* A screenshot, with the iPhone screen's own corner. The two radii are one
+   round corner: 12% of 644 across is 5.52% of 1400 down. Until its file has
+   arrived its place is a plain card of the same shape. */
+.shot img {
+  width: 100%;
+  border: 1px solid var(--shot-edge);
+  border-radius: 12% / 5.52%;
+  background: var(--shot-fill);
+  box-shadow: var(--shot-shadow);
+}
+
+/* The page's one motion moment. It starts when the page is first drawn, so
+   on a slow connection it is the picture's card that rises and the picture
+   fills it in. */
+@media (prefers-reduced-motion: no-preference) {
+  .opening-picture .shot {
+    animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+/* The things it does: words beside the screen that shows them. */
+
+.shown {
+  display: grid;
+  gap: var(--s32);
+  padding-block: var(--s48);
+}
+
+.shown h2,
+.told h2 {
+  font-size: clamp(1.75rem, 1.4rem + 1.8vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.shown h2 {
+  margin-bottom: var(--s12);
+}
+
+.shown p {
+  max-width: var(--measure);
+  color: var(--secondary);
+}
+
+.shots {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--s16);
+}
+
+.shots .shot {
+  width: min(64vw, 16.5rem);
+}
+
+/* Two screens. On a phone one under the other, each as wide as every other
+   screen on the page: side by side there, the app's words in them were too
+   small to read. */
+.shots.pair {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s24);
+}
+
+/* Side by side once both fit at that width, the second a step lower. */
+@media (min-width: 40rem) {
+  .shots.pair {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--s16);
+  }
+
+  .shots.pair .shot + .shot {
+    margin-top: var(--s48);
+  }
+}
+
+/* The rest: a title, then words. */
+
+.told {
+  display: grid;
+  gap: var(--s24);
+  padding-block: var(--s48);
+  border-top: 1px solid var(--edge);
+}
+
+.shown + .told {
+  margin-top: var(--s48);
+}
+
+.steps,
+.cannot {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  display: grid;
+  gap: var(--s24);
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--s16);
+  align-items: baseline;
+  max-width: var(--measure);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  color: var(--brass);
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.cannot li {
+  max-width: var(--measure);
+  padding-block: var(--s16);
+  border-top: 1px solid var(--edge);
+}
+
+.cannot li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.cannot li:last-child {
+  padding-bottom: 0;
+}
+
+/* Every question is the same row. The list starts a little higher instead,
+   so the first question keeps its place under (or beside) the title. */
+.questions {
+  max-width: var(--measure);
+  margin-top: calc(-1 * var(--s12));
+}
+
+.questions details {
+  border-top: 1px solid var(--edge);
+}
+
+.questions details:first-child {
+  border-top: 0;
+}
+
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s16);
+  min-height: 3.25rem;
+  padding-block: var(--s12);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The mark that says a question opens: a drawn chevron, down when closed
+   and up when open. */
+.questions summary::after {
+  content: "";
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-inline: var(--s8);
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  translate: 0 -25%;
+  rotate: 45deg;
+}
+
+.questions details[open] > summary::after {
+  translate: 0 25%;
+  rotate: -135deg;
+}
+
+.questions summary:hover {
+  color: var(--brass);
+}
+
+.questions summary:hover::after {
+  border-color: var(--brass);
+}
+
+.questions details p {
+  margin-bottom: var(--s12);
+  color: var(--secondary);
+}
+
+.questions details p:last-child {
+  margin-bottom: var(--s24);
+}
+
+/* The foot */
+
+.foot {
+  margin-top: var(--s64);
+  border-top: 1px solid var(--edge);
+}
+
+.foot .wrap {
+  padding-block: var(--s24) var(--s48);
+}
+
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s24);
+  margin-bottom: var(--s12);
+}
+
+.foot p {
+  max-width: 25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* The privacy policy, Help and contact, and the page for an address that
+   has none: the title, then one column of words. */
+
+.doc {
+  padding-block: var(--s32);
+}
+
+.words {
+  max-width: var(--measure);
+}
+
+.doc h1 {
+  margin-bottom: var(--s24);
+  font-size: clamp(2.25rem, 1.6rem + 3.2vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.doc h2 {
+  margin: var(--s48) 0 var(--s12);
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.words > h2:first-child {
+  margin-top: var(--s8);
+}
+
+.doc p + p {
+  margin-top: var(--s16);
+}
+
+/* Past the narrowest phones the top bar has room to breathe. */
+
+@media (min-width: 26rem) {
+  .brand {
+    gap: var(--s12);
+    font-size: 1.375rem;
+  }
+
+  .brand img {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .top nav {
+    margin-inline: calc(-1 * var(--s12));
+  }
+
+  .top nav a {
+    padding-inline: var(--s12);
+  }
+}
+
+/* From a tablet's width: the picture beside the words. */
+
+@media (min-width: 56rem) {
+  .opening .wrap {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: var(--s64);
+    padding-block: var(--s64) var(--s96);
+  }
+
+  .opening-picture {
+    width: min(100%, 20rem);
+  }
+
+  .shown {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s64);
+    padding-block: var(--s64);
+  }
+
+  /* Every other screen sits on the left. The words still come first for a
+     screen reader and the keyboard. */
+  .shown.left .shots {
+    order: -1;
+  }
+
+  .shots .shot {
+    width: 17.5rem;
+  }
+
+  /* The section with two screens gives them the wider column, and they
+     share it. */
+  .shown.two {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .shots.pair .shot {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 16.5rem;
+  }
+
+  .shots.pair .shot + .shot {
+    margin-top: var(--s64);
+  }
+
+  .shown + .told {
+    margin-top: var(--s64);
+  }
+
+  .told {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--s64);
+    padding-block: var(--s64);
+  }
+
+  /* Beside the title: the first question's words level with it. */
+  .questions {
+    margin-top: calc(-1 * var(--s4));
+  }
+
+  .foot {
+    margin-top: var(--s96);
+  }
+
+  /* The title beside its words, as the home page's last sections are. */
+  .doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--s64);
+    padding-top: var(--s64);
+  }
+
+  /* The title stays in view while its words scroll. */
+  .doc h1 {
+    position: sticky;
+    top: var(--s32);
+    align-self: start;
+    margin-bottom: 0;
+  }
+
+  /* Level with the title's first line. */
+  .words {
+    padding-top: var(--s12);
+  }
+
+  .words > h2:first-child {
+    margin-top: 0;
+  }
+}
